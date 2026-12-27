@@ -25,12 +25,15 @@ num = 0
 minutes = 0
 seconds = 0
 
-game_running = True
+game_running = False
 game_over = False
 spawn_time = True
 select = False
 select1 = True
 select2 = False
+select3 = True
+select4 = False
+first_lap = True
 
 positions = {}
 placements = ()
@@ -48,6 +51,13 @@ text7 = font4.render('Time:', True, (255, 255, 0))
 text8 = font5.render('GAME OVER', True, (0, 255, 0))
 text9 = font4.render('Again', True, (255, 255, 255))
 text10 = font4.render('Back to menu', True, (255, 255, 255))
+
+#images
+
+menu_image1 = pygame.image.load('assets/menu_1.png')
+menu_image2 = pygame.image.load('assets/menu_2.png')
+menu_image1 = pygame.transform.scale(menu_image1, (800, 600))
+menu_image2 = pygame.transform.scale(menu_image2, (800, 600))
 
 #functions
 
@@ -141,6 +151,24 @@ def time_counter(dt, minutes, seconds):
     seconds = 0
   return minutes, seconds 
 
+def menu(select, select3, select4, game_running, select1, game_over, first_lap):
+  if select3 == True:
+    screen.blit(menu_image1, (0, 0))
+    if select == True:
+      if first_lap == True:
+        select = False
+        game_running = True
+        first_lap = False
+      else:
+        game_over = True
+        select1 = True
+  elif select4 == True:
+    screen.blit(menu_image2, (0, 0))
+    if select == True:
+      pygame.exit()
+
+  return select, game_running, select1, game_over, first_lap
+
 def again():
   snake_x = 305
   snake_y = 305
@@ -175,13 +203,14 @@ async def main():
     running = True
 
     global snake_x, snake_y, direction, moving_timer, move_time, score, lenght, positions, num, game_running, game_over, spawn_time
-    global placements, minutes, seconds, select, select1, select2
+    global placements, minutes, seconds, select, select1, select2, select3, select4, first_lap
 
     while running:
 
         dt = clock.tick(60) / 1000
+        screen.fill((0, 0, 0))
 
-      
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -196,6 +225,13 @@ async def main():
                   elif select2 == False:
                     select2 = True
                     select1 = False
+                if game_running == False and game_over == False:
+                  if select3 == False:
+                    select3 = True
+                    select4 = False
+                  elif select4 == False:
+                    select4 = True
+                    select3 = False
                 
               elif (event.key == pygame.K_DOWN or event.key == pygame.K_s) and (direction != 'up'):
                 if game_running == True:
@@ -207,28 +243,31 @@ async def main():
                   elif select2 == False:
                     select2 = True
                     select1 = False
+                if game_running == False and game_over == False:
+                  if select3 == False:
+                    select3 = True
+                    select4 = False
+                  elif select4 == False:
+                    select4 = True
+                    select3 = False    
                     
               elif (event.key == pygame.K_RIGHT or event.key == pygame.K_d) and (direction != 'left'):
                 direction = 'right'
               elif (event.key == pygame.K_LEFT or event.key == pygame.K_a) and (direction != 'right'):
                 direction = 'left'
               elif event.key == pygame.K_RETURN:
-                if game_over == True:
+                if game_over == True or game_running == False:
                   select = True
                 
             if event.type == pygame.MOUSEBUTTONDOWN:
               mouse_x, mouse_y = event.pos
               print(mouse_x, mouse_y)    
               
-       
+        if game_running == False and game_over == False:
+          select, game_running, select1, game_over, first_lap = menu(select, select3, select4, game_running, select1, game_over, first_lap)
 
         if game_running == True:
 
-
-          screen.fill((0, 0, 0))
-
-
-        
           pygame.draw.rect(screen, (255, 255, 255), (0, 0, 610, 610), 5)
           pygame.draw.rect(screen, (128, 128, 128), (620, 0, 180, 610), 5)
           pygame.draw.line(screen, (120, 120, 120), (620, 93), (800, 93), 2)
@@ -276,23 +315,30 @@ async def main():
             game_running = False
 
         if game_over == True:
-          screen.fill((0, 0, 0))
+          
+          text11 = font4.render(f'Your final score: {score}', True, (255, 255, 255))
+          text12 = font4.render(f'Your time: {m}:{s}', True, (255, 255, 255))
 
           pygame.draw.rect(screen, (0, 255, 0), (0, 0, 800, 600), 4)
           if select1 == True:
             pygame.draw.rect(screen, (0, 255, 0), (312, 443, 175, 40))
             pygame.draw.rect(screen, (0, 255, 0), (312, 495, 175, 40), 3)
             if select == True:
+              select = False
               snake_x, snake_y, direction, move_time, lenght, moving_timer, spawn_timer, score, num, minutes, seconds, game_running, game_over, spawn_time, select, select1, select2, positions, placements = again()
           elif select2 == True:  
             pygame.draw.rect(screen, (0, 255, 0), (312, 495, 175, 40))
             pygame.draw.rect(screen, (0, 255, 0), (312, 443, 175, 40), 3)
             if select == True:
-              pass
+              select = False
+              game_over = False
+              select, game_running, select1, game_over, first_lap = menu(select, select3, select4, game_running, select1, game_over, first_lap)
           
-          screen.blit(text8, (185, 200))
+          screen.blit(text8, (190, 250))
           screen.blit(text9, (372, 452))
           screen.blit(text10, (335, 507))
+          screen.blit(text11, (310, 20))
+          screen.blit(text12, (320, 40))
         
         pygame.display.flip()
 
