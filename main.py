@@ -28,6 +28,9 @@ seconds = 0
 game_running = True
 game_over = False
 spawn_time = True
+select = False
+select1 = True
+select2 = False
 
 positions = {}
 placements = ()
@@ -36,11 +39,15 @@ font = pygame.font.SysFont('Arial', 75)
 font2 = pygame.font.SysFont('Arial', 50)
 font3 = pygame.font.SysFont('Arial', 15)
 font4 = pygame.font.SysFont('Arial', 30)
+font5 = pygame.font.SysFont('Arial', 100)
 text = font.render('Snake', True, (0, 255, 0))
 text2 = font2.render('Game', True, (255, 255, 0))
 text3 = font3.render('Made with LOVE by MakLanDEV', True, (255, 255, 255))
 text5 = font4.render('Score:', True, (255, 255, 0))
 text7 = font4.render('Time:', True, (255, 255, 0))
+text8 = font5.render('GAME OVER', True, (0, 255, 0))
+text9 = font4.render('Again', True, (255, 255, 255))
+text10 = font4.render('Back to menu', True, (255, 255, 255))
 
 #functions
 
@@ -98,7 +105,7 @@ def render_snake(x, y, direction, moving_timer, move_time, dt, lenght, positions
 
   pygame.draw.rect(screen, (0, 255, 0), (x, y, 20, 20))
 
-  if x == placements[0] and y == placements[1]:
+  if placements and x == placements[0] and y == placements[1]:
     lenght += 2
     score += 1
     placements = ()
@@ -132,7 +139,34 @@ def time_counter(dt, minutes, seconds):
   if seconds >= 60:
     minutes += 1
     seconds = 0
-  return minutes, seconds  
+  return minutes, seconds 
+
+def again():
+  snake_x = 305
+  snake_y = 305
+  direction = 'right'
+  move_time = 0.2
+  lenght = 2
+  
+  
+  moving_timer = 0
+  spawn_timer = 0
+  score = 0
+  num = 0
+  minutes = 0
+  seconds = 0
+  
+  game_running = True
+  game_over = False
+  spawn_time = True
+  select = False
+  select1 = True
+  select2 = False
+  
+  positions = {}
+  placements = ()
+
+  return snake_x, snake_y, direction, move_time, lenght, moving_timer, spawn_timer, score, num, minutes, seconds, game_running, game_over, spawn_time, select, select1, select2, positions, placements
 
 
 #Here ends config and begin game engine
@@ -141,7 +175,7 @@ async def main():
     running = True
 
     global snake_x, snake_y, direction, moving_timer, move_time, score, lenght, positions, num, game_running, game_over, spawn_time
-    global placements, minutes, seconds
+    global placements, minutes, seconds, select, select1, select2
 
     while running:
 
@@ -153,46 +187,75 @@ async def main():
                 running = False
             if event.type == pygame.KEYDOWN:
               if (event.key == pygame.K_UP or event.key == pygame.K_w) and (direction != 'down'):
-                direction = 'up'
+                if game_running == True:
+                  direction = 'up'
+                if game_over == True:
+                  if select1 == False:
+                    select1 = True
+                    select2 = False
+                  elif select2 == False:
+                    select2 = True
+                    select1 = False
+                
               elif (event.key == pygame.K_DOWN or event.key == pygame.K_s) and (direction != 'up'):
-                direction = 'down'
+                if game_running == True:
+                  direction = 'down'
+                if game_over == True:
+                  if select1 == False:
+                    select1 = True
+                    select2 = False
+                  elif select2 == False:
+                    select2 = True
+                    select1 = False
+                    
               elif (event.key == pygame.K_RIGHT or event.key == pygame.K_d) and (direction != 'left'):
                 direction = 'right'
               elif (event.key == pygame.K_LEFT or event.key == pygame.K_a) and (direction != 'right'):
                 direction = 'left'
+              elif event.key == pygame.K_RETURN:
+                if game_over == True:
+                  select = True
+                
+            if event.type == pygame.MOUSEBUTTONDOWN:
+              mouse_x, mouse_y = event.pos
+              print(mouse_x, mouse_y)    
               
-        screen.fill((25, 25, 25))
+       
+
+        if game_running == True:
+
+
+          screen.fill((0, 0, 0))
 
 
         
-        pygame.draw.rect(screen, (255, 255, 255), (0, 0, 610, 610), 5)
-        pygame.draw.rect(screen, (128, 128, 128), (620, 0, 180, 610), 5)
-        pygame.draw.line(screen, (120, 120, 120), (620, 93), (800, 93), 2)
-
-        for line in range(5, 610, 20):
-          pygame.draw.line(screen, (130, 130, 130), (line, 5), (line, 605), 1)
-          pygame.draw.line(screen, (130, 130, 130), (5, line), (605, line), 1)
-
-        if seconds < 10:
-          s = f'0{round(seconds)}'
-        else:
-          s = str(round(seconds))
-        if minutes < 10:
-          m = f'0{minutes}'
-        else:
-          m = str(minutes) 
-
-        screen.blit(text, (630, 10))
-        screen.blit(text2, (690, 52))
-        screen.blit(text3, (628, 590))
-        text4 = font4.render(str(score), True, (255, 255, 255))
-        text6 = font4.render(f'{m}:{s}', True, (255, 255, 255))
-        screen.blit(text4, (700, 100))
-        screen.blit(text5, (630, 100))
-        screen.blit(text6, (700, 125))
-        screen.blit(text7, (630, 125))
-
-        if game_running == True:
+          pygame.draw.rect(screen, (255, 255, 255), (0, 0, 610, 610), 5)
+          pygame.draw.rect(screen, (128, 128, 128), (620, 0, 180, 610), 5)
+          pygame.draw.line(screen, (120, 120, 120), (620, 93), (800, 93), 2)
+  
+          for line in range(5, 610, 20):
+            pygame.draw.line(screen, (130, 130, 130), (line, 5), (line, 605), 1)
+            pygame.draw.line(screen, (130, 130, 130), (5, line), (605, line), 1)
+  
+          if seconds < 10:
+            s = f'0{round(seconds)}'
+          else:
+            s = str(round(seconds))
+          if minutes < 10:
+            m = f'0{minutes}'
+          else:
+            m = str(minutes) 
+  
+          screen.blit(text, (630, 10))
+          screen.blit(text2, (690, 52))
+          screen.blit(text3, (628, 590))
+          text4 = font4.render(str(score), True, (255, 255, 255))
+          text6 = font4.render(f'{m}:{s}', True, (255, 255, 255))
+          screen.blit(text4, (700, 100))
+          screen.blit(text5, (630, 100))
+          screen.blit(text6, (700, 125))
+          screen.blit(text7, (630, 125))
+          
 
           minutes, seconds = time_counter(dt, minutes, seconds)
           
@@ -212,6 +275,24 @@ async def main():
           if game_over == True:
             game_running = False
 
+        if game_over == True:
+          screen.fill((0, 0, 0))
+
+          pygame.draw.rect(screen, (0, 255, 0), (0, 0, 800, 600), 4)
+          if select1 == True:
+            pygame.draw.rect(screen, (0, 255, 0), (312, 443, 175, 40))
+            pygame.draw.rect(screen, (0, 255, 0), (312, 495, 175, 40), 3)
+            if select == True:
+              snake_x, snake_y, direction, move_time, lenght, moving_timer, spawn_timer, score, num, minutes, seconds, game_running, game_over, spawn_time, select, select1, select2, positions, placements = again()
+          elif select2 == True:  
+            pygame.draw.rect(screen, (0, 255, 0), (312, 495, 175, 40))
+            pygame.draw.rect(screen, (0, 255, 0), (312, 443, 175, 40), 3)
+            if select == True:
+              pass
+          
+          screen.blit(text8, (185, 200))
+          screen.blit(text9, (372, 452))
+          screen.blit(text10, (335, 507))
         
         pygame.display.flip()
 
