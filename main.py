@@ -24,6 +24,7 @@ score = 0
 num = 0
 minutes = 0
 seconds = 0
+animation_timer = 0
 
 game_running = False
 game_over = False
@@ -34,6 +35,11 @@ select2 = False
 select3 = True
 select4 = False
 first_lap = True
+loaded = False
+
+loading_index = 0
+loading_timer = 0
+loading_speed = 0.3
 
 positions = {}
 placements = ()
@@ -59,6 +65,28 @@ menu_image2 = pygame.image.load('assets/menu_2.png')
 menu_image1 = pygame.transform.scale(menu_image1, (800, 600))
 menu_image2 = pygame.transform.scale(menu_image2, (800, 600))
 
+#animation
+
+loading_frames = []
+
+for i in range(0, 21, 1):
+    if i < 10:
+      i = f'0{i}'
+    image = pygame.image.load(f'assets/loading_animation/frame_{i}_delay-0.07s.jpg').convert_alpha()
+    image = pygame.transform.scale(image, (800, 600))
+    loading_frames.append(image)
+
+def render_loading(dt):
+    global loading_index, loading_timer
+
+    loading_timer += dt
+
+    if loading_timer >= loading_speed:
+        loading_index = (loading_index + 1) % len(loading_frames)
+        loading_timer -= loading_speed
+
+    screen.blit(loading_frames[loading_index], (0, 0))  
+
 #functions
 
 def render_snake(x, y, direction, moving_timer, move_time, dt, lenght, positions, num, placements, spawn_time, score):
@@ -79,6 +107,7 @@ def render_snake(x, y, direction, moving_timer, move_time, dt, lenght, positions
       }
       x += 20
       moving_timer -= move_time
+      
     elif direction == 'left':
       num += 1
       positions[num] = {
@@ -88,6 +117,7 @@ def render_snake(x, y, direction, moving_timer, move_time, dt, lenght, positions
       }
       x -= 20 
       moving_timer -= move_time
+
     elif direction == 'up':
       num += 1
       positions[num] = {
@@ -97,6 +127,7 @@ def render_snake(x, y, direction, moving_timer, move_time, dt, lenght, positions
       }
       y -= 20
       moving_timer -= move_time
+
     elif direction == 'down':
       num += 1
       positions[num] = {
@@ -115,13 +146,34 @@ def render_snake(x, y, direction, moving_timer, move_time, dt, lenght, positions
 
   pygame.draw.rect(screen, (0, 255, 0), (x, y, 20, 20))
 
+
+  if direction == 'right':
+    pygame.draw.circle(screen, (0, 0, 0), (x + 13, y + 6), 2)
+    pygame.draw.circle(screen, (0, 0, 0), (x + 13, y + 13), 2)
+
+  elif direction == 'left':
+    pygame.draw.circle(screen, (0, 0, 0), (x + 7, y + 6), 2)
+    pygame.draw.circle(screen, (0, 0, 0), (x + 7, y + 13), 2)
+  
+  elif direction == 'up':
+    pygame.draw.circle(screen, (0, 0, 0), (x + 6, y + 7), 2)
+    pygame.draw.circle(screen, (0, 0, 0), (x + 13, y + 7), 2)
+  
+  elif direction == 'down':
+    pygame.draw.circle(screen, (0, 0, 0), (x + 6, y + 13), 2)
+    pygame.draw.circle(screen, (0, 0, 0), (x + 13, y + 13), 2)
+    
+    
   if placements and x == placements[0] and y == placements[1]:
     lenght += 2
     score += 1
     placements = ()
     spawn_time = True
+    if move_time > 0.1:
+      move_time -= 0.005
+    
   
-  return x, y, moving_timer, positions, num, spawn_time, lenght, score
+  return x, y, moving_timer, positions, num, spawn_time, lenght, score, move_time
 
 def checker(positions, x, y, game_over):
   for cube in positions.values():
@@ -134,10 +186,12 @@ def checker(positions, x, y, game_over):
   else:
     return False
 
-def spawner(spawn_time, dt, placements):
-  if spawn_time == True:
+def spawner(spawn_time, dt, placements, positions, x, y):
+  while spawn_time == True:
     placements = ((random.randint(0, 29) * 20 + 5), (random.randint(0, 29) * 20 + 5))
-    spawn_time = False
+    if all(placements != (cube['x'], cube['y']) for cube in positions.values()):
+      if placements != (x, y):
+        spawn_time = False
   
   return placements, spawn_time
 
@@ -203,7 +257,7 @@ async def main():
     running = True
 
     global snake_x, snake_y, direction, moving_timer, move_time, score, lenght, positions, num, game_running, game_over, spawn_time
-    global placements, minutes, seconds, select, select1, select2, select3, select4, first_lap
+    global placements, minutes, seconds, select, select1, select2, select3, select4, first_lap, loaded, animation_timer
 
     while running:
 
@@ -261,9 +315,15 @@ async def main():
                 
             if event.type == pygame.MOUSEBUTTONDOWN:
               mouse_x, mouse_y = event.pos
-              print(mouse_x, mouse_y)    
+
+        if loaded == False:
+          animation_timer += dt
+          if animation_timer <= 6.3:
+            render_loading(dt)
+          else:
+            loaded = True
               
-        if game_running == False and game_over == False:
+        if game_running == False and game_over == False and loaded == True:
           select, game_running, select1, game_over, first_lap = menu(select, select3, select4, game_running, select1, game_over, first_lap)
 
         if game_running == True:
@@ -298,9 +358,9 @@ async def main():
 
           minutes, seconds = time_counter(dt, minutes, seconds)
           
-          placements, spawn_time = spawner(spawn_time, dt, placements)
+          placements, spawn_time = spawner(spawn_time, dt, placements, positions, snake_x, snake_y)
           
-          snake_x, snake_y, moving_timer, positions, num, spawn_time, lenght, score = render_snake(
+          snake_x, snake_y, moving_timer, positions, num, spawn_time, lenght, score, move_time = render_snake(
             snake_x, snake_y, direction, moving_timer, move_time, dt, lenght, positions,
             num, placements, spawn_time, score
           )
@@ -309,8 +369,7 @@ async def main():
 
           render_apples(placements)
 
-          
-
+  
           if game_over == True:
             game_running = False
 
