@@ -1,0 +1,33 @@
+Pygodide build log
+Started: 2026-12-28T15:13:47.434712+00:00
+Pygodide version: 0.1.0
+Python: 3.14.8 (main, Oct 18 2026, 13:48:52) [Clang 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d
+Platform: Android-14-aarch64-64bit
+Working directory: /storage/emulated/0/@mak-projects/snake_game/web_version
+Source directory: /storage/emulated/0/@mak-projects/snake_game/web_version
+Output directory: /storage/emulated/0/@mak-projects/snake_game/web_version/build
+Serve after build: False
+CLI app override: (none)
+CLI dependencies: (none)
+CLI canvas-width: (none)
+CLI canvas-height: (none)
+Auto-async: True
+
+Build output:
+Building /storage/emulated/0/@mak-projects/snake_game/web_version
+App entrypoint: main:main (default)
+Canvas aspect: found 800x610 in main.py
+Canvas: fixed 800x610 (as-is)
+Package files: 30 (auto-discovery)
+Dependency sources:
+  - requirements.txt: pygame-ce
+Resolved dependencies: pygame-ce
+Install strategy:
+  - pyodide.loadPackage: pygame-ce
+  - micropip.install: (none)
+Auto async: already async (main:main)
+App archive: app.zip (30 files)
+Favicon: bundled default
+
+Result: success
+Finished: 2026-12-28T15:13:48.695623+00:00
