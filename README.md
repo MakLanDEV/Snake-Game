@@ -9,7 +9,7 @@ You can try to test web version of the game immediately in your browser by follo
 
 ## Screenshots
 
-[Snake gameplay](screenshots/screenshot_1.jpg)
+![Snake gameplay](screenshots/screenshot_1.jpg)
 
 ## Features
 
