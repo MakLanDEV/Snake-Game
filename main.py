@@ -2,7 +2,9 @@ import pygame
 import random
 import asyncio
 
+pygame.mixer.pre_init(44100, -16, 2, 1024)
 pygame.init()
+pygame.mixer.init()
 
 screen = pygame.display.set_mode((800, 610))
 pygame.display.set_caption("Snake")
@@ -87,6 +89,11 @@ def render_loading(dt):
 
     screen.blit(loading_frames[loading_index], (0, 0))  
 
+#music
+
+eat_sound = pygame.mixer.Sound('assets/sounds/eat_sound.wav')
+selecting_sound = pygame.mixer.Sound('assets/sounds/selecting_sound.wav')
+
 #functions
 
 def render_snake(x, y, direction, moving_timer, move_time, dt, lenght, positions, num, placements, spawn_time, score):
@@ -169,6 +176,7 @@ def render_snake(x, y, direction, moving_timer, move_time, dt, lenght, positions
     score += 1
     placements = ()
     spawn_time = True
+    eat_sound.play()
     if move_time > 0.1:
       move_time -= 0.005
     
@@ -187,12 +195,19 @@ def checker(positions, x, y, game_over):
     return False
 
 def spawner(spawn_time, dt, placements, positions, x, y):
-  while spawn_time == True:
-    placements = ((random.randint(0, 29) * 20 + 5), (random.randint(0, 29) * 20 + 5))
-    if all(placements != (cube['x'], cube['y']) for cube in positions.values()):
-      if placements != (x, y):
-        spawn_time = False
-  
+  if spawn_time == True:
+    for i in range(100):
+      new_placement = (
+        random.randint(0, 29) * 20 + 5,
+        random.randint(0, 29) * 20 + 5
+      )
+
+      if all(new_placement != (cube['x'], cube['y']) for cube in positions.values()):
+        if new_placement != (x, y):
+          placements = new_placement
+          spawn_time = False
+          break
+
   return placements, spawn_time
 
 def render_apples(placements):
@@ -206,6 +221,7 @@ def time_counter(dt, minutes, seconds):
   return minutes, seconds 
 
 def menu(select, select3, select4, game_running, select1, game_over, first_lap):
+  running = True
   if select3 == True:
     screen.blit(menu_image1, (0, 0))
     if select == True:
@@ -219,9 +235,9 @@ def menu(select, select3, select4, game_running, select1, game_over, first_lap):
   elif select4 == True:
     screen.blit(menu_image2, (0, 0))
     if select == True:
-      pygame.exit()
+      running = False
 
-  return select, game_running, select1, game_over, first_lap
+  return select, game_running, select1, game_over, first_lap, running
 
 def again():
   snake_x = 305
@@ -255,6 +271,7 @@ def again():
 
 async def main():
     running = True
+    
 
     global snake_x, snake_y, direction, moving_timer, move_time, score, lenght, positions, num, game_running, game_over, spawn_time
     global placements, minutes, seconds, select, select1, select2, select3, select4, first_lap, loaded, animation_timer
@@ -268,11 +285,12 @@ async def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-            if event.type == pygame.KEYDOWN:
+            if event.type == pygame.KEYDOWN and not getattr(event, "repeat", False):
               if (event.key == pygame.K_UP or event.key == pygame.K_w) and (direction != 'down'):
                 if game_running == True:
                   direction = 'up'
                 if game_over == True:
+                  selecting_sound.play()
                   if select1 == False:
                     select1 = True
                     select2 = False
@@ -280,6 +298,7 @@ async def main():
                     select2 = True
                     select1 = False
                 if game_running == False and game_over == False:
+                  selecting_sound.play()
                   if select3 == False:
                     select3 = True
                     select4 = False
@@ -290,7 +309,8 @@ async def main():
               elif (event.key == pygame.K_DOWN or event.key == pygame.K_s) and (direction != 'up'):
                 if game_running == True:
                   direction = 'down'
-                if game_over == True:
+                if game_over == True and game_running == False:
+                  selecting_sound.play()
                   if select1 == False:
                     select1 = True
                     select2 = False
@@ -298,6 +318,7 @@ async def main():
                     select2 = True
                     select1 = False
                 if game_running == False and game_over == False:
+                  selecting_sound.play()
                   if select3 == False:
                     select3 = True
                     select4 = False
@@ -324,7 +345,7 @@ async def main():
             loaded = True
               
         if game_running == False and game_over == False and loaded == True:
-          select, game_running, select1, game_over, first_lap = menu(select, select3, select4, game_running, select1, game_over, first_lap)
+          select, game_running, select1, game_over, first_lap, running = menu(select, select3, select4, game_running, select1, game_over, first_lap)
 
         if game_running == True:
 
@@ -391,16 +412,19 @@ async def main():
             if select == True:
               select = False
               game_over = False
-              select, game_running, select1, game_over, first_lap = menu(select, select3, select4, game_running, select1, game_over, first_lap)
+              select, game_running, select1, game_over, first_lap, running = menu(select, select3, select4, game_running, select1, game_over, first_lap)
           
           screen.blit(text8, (190, 250))
           screen.blit(text9, (372, 452))
           screen.blit(text10, (335, 507))
           screen.blit(text11, (310, 20))
           screen.blit(text12, (320, 40))
-        
+        if not running:
+          break
         pygame.display.flip()
 
-        await asyncio.sleep(0)
-
-asyncio.run(main())
+        await asyncio.sleep(1 / 120)
+    pygame.quit()
+      
+if __name__ == "__main__":
+    asyncio.run(main())
